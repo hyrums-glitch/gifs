@@ -33,6 +33,9 @@ code{background:#f4efe3;padding:2px 6px;border-radius:4px;font-size:13px}
 .linkbox button{width:auto;margin:0;padding:8px 12px;font-size:11px;letter-spacing:1px}
 .tip{font-size:13px;color:#555;line-height:1.6}
 .tip b{color:#111}
+.btnlink{display:block;text-align:center;background:#AC9561;color:#111;border-radius:10px;padding:13px 18px;font:700 14px Montserrat,Arial;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none}
+.btnlink:hover{background:#c0a874}
+.btnlink.alt{background:#fff;color:#111;border:2px solid #AC9561;margin-top:14px}
 </style></head>
 <body>
 <header><h1>Golfsheds Email Signature</h1><p>About 2 minutes. Do this on a computer, not your phone.</p></header>
@@ -40,10 +43,9 @@ code{background:#f4efe3;padding:2px 6px;border-radius:4px;font-size:13px}
 
 <div class="card">
   <h2><span class="step">1</span>Enter your info</h2>
-  <div class="row">
-    <div><label for="n">Full name</label><input id="n" placeholder="Full Name" autocomplete="name"></div>
-    <div><label for="t">Title</label><input id="t" placeholder="YOUR JOB TITLE"></div>
-  </div>
+  <label for="fn">First name</label><input id="fn" placeholder="First" autocomplete="given-name">
+  <label for="ln">Last name</label><input id="ln" placeholder="Last" autocomplete="family-name">
+  <label for="t">Title</label><input id="t" placeholder="YOUR JOB TITLE">
   <label for="p">Phone <span style="text-transform:none;letter-spacing:0;font-weight:500;color:#999">10 digits, shown as 555.555.5555</span></label><input id="p" placeholder="555.555.5555" inputmode="tel">
   <label style="margin-top:4px">Preview</label>
   <div class="preview" id="pv"></div>
@@ -52,24 +54,22 @@ code{background:#f4efe3;padding:2px 6px;border-radius:4px;font-size:13px}
 
 <div class="card">
   <h2><span class="step">2</span>Copy your signature</h2>
-  <button id="copy">Copy Signature</button>
+  <button id="copy">Click Here to Copy Signature</button>
   <div id="msg"></div>
 </div>
 
 <div class="card">
-  <h2><span class="step">3</span>Paste it into Gmail</h2>
-  <ol>
-    <li>Open Gmail signature settings (opens in a new tab):
-      <div class="linkbox"><span>https://mail.google.com/mail/u/0/#settings/general</span><button data-copy="https://mail.google.com/mail/u/0/#settings/general">Copy link</button></div>
-      <a href="https://mail.google.com/mail/u/0/#settings/general" target="_blank" rel="noopener">Open Gmail Settings &rarr;</a>
-    </li>
-    <li>Scroll down to <b>Signature</b> and click <b>+ Create new</b>. Name it <code>Golfsheds</code>.</li>
-    <li>Click in the big signature box and paste: <code>Cmd + V</code> on Mac, <code>Ctrl + V</code> on PC.</li>
-    <li>Under <b>Signature defaults</b>, set both <b>For new emails use</b> and <b>On reply/forward use</b> to <code>Golfsheds</code>.</li>
+  <h2><span class="step">3</span>Upload to Gmail</h2>
+  <p class="tip" style="margin:0 0 14px">Your signature is already copied. Follow these steps, then paste it in.</p>
+  <a class="btnlink" href="https://mail.google.com/mail/u/0/#settings/general" target="_blank" rel="noopener">Open Gmail Signature Settings &rarr;</a>
+  <ol style="margin-top:16px">
+    <li>Scroll down to <b>Signature</b> and click <b>+ Create new</b>. Name it <b>Golfsheds</b>.</li>
+    <li>Click inside the big signature box and paste: <b>Cmd + V</b> on Mac, <b>Ctrl + V</b> on PC.</li>
+    <li>Under <b>Signature defaults</b>, set both <b>For new emails use</b> and <b>On reply/forward use</b> to <b>Golfsheds</b>.</li>
     <li>Check <b>"Insert signature before quoted text in replies…"</b> so it shows on replies.</li>
     <li>Scroll all the way down and click <b>Save Changes</b>.</li>
-    <li>Send a test email to yourself to check it.</li>
   </ol>
+  <a class="btnlink alt" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;su=Signature%20test" target="_blank" rel="noopener">Send Yourself a Test Email &rarr;</a>
 </div>
 
 <div class="card">
@@ -104,9 +104,10 @@ function fit(text,weight,size,minSize,W,ls){
 }
 let GSV='E', NM=12, SUB=10, LOGO=63, LP=10, TP=12, PHI=[6.4,11], IG_SZ=11, IG_GAP=6, E_PAD=1, E_LH=9; // brand line style: A = wordmark image, B = GOLFSHEDS.COM text, C = globe icon + wordmark
 let C_IN=2, C_TXT=10, ICP=[4.7,8], ICW=[8,8], C_PL=0, C_TX=0, WM_PL=0, PH_SHIFT=0, PH_PAD=1, PH_LH=7, CM=['2px 0 0 0','5px 0 1px 0'], AM='3px 0 1px 0';
+function fullName(){return ($('fn').value.trim()+' '+$('ln').value.trim()).trim()}
 function sig(img){
   const W=200; // only used to stop a very long title from running too wide
-  const nameTxt=($('n').value.trim()||'Full Name').toUpperCase();
+  const nameTxt=(fullName()||'Full Name').toUpperCase();
   const titleTxt=($('t').value.trim()||'Your Job Title').toUpperCase().replace(/\s*\|\s*/g,' | ');
   const ph=phoneParts($('p').value||'555.555.5555');
   const GAP=3;
@@ -154,7 +155,7 @@ icCell(TEL,img.phone,'Phone',ICP,'')+
 '</tr></tbody></table>'].join('');
 }
 function render(){$('pv').innerHTML=sig(PREV)}
-['n','t','p'].forEach(id=>$(id).addEventListener('input',render));
+['fn','ln','t','p'].forEach(id=>$(id).addEventListener('input',render));
 render();
 function flash(btn,txt,okMsg){const o=btn.textContent;btn.textContent=txt;btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1800);if(okMsg!==undefined)$('msg').textContent=okMsg}
 function copyRich(html,plain){
@@ -167,11 +168,11 @@ function copyRich(html,plain){
   return navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
 }
 $('copy').addEventListener('click',e=>{
-  if(!$('n').value.trim()||!$('t').value.trim()||!/^\d{3}\.\d{3}\.\d{4}$/.test(phoneParts($('p').value).txt)){ $('msg').style.color='#a33'; $('msg').textContent='Fill in your name, title, and a 10-digit phone number (555.555.5555).'; return; }
+  if(!$('fn').value.trim()||!$('ln').value.trim()||!$('t').value.trim()||!/^\d{3}\.\d{3}\.\d{4}$/.test(phoneParts($('p').value).txt)){ $('msg').style.color='#a33'; $('msg').textContent='Fill in your first and last name, title, and a 10-digit phone number (555.555.5555).'; return; }
   $('msg').style.color='#3b7a3b';
   const ph=phoneParts($('p').value);
-  const plain=`${$('n').value.trim()}\n${$('t').value.trim()}\nGOLFSHEDS\n${ph.txt} | GOLF.SHEDS`;
-  copyRich(sig(LIVE),plain).then(()=>flash(e.target,'Copied ✓','Copied. Now do Step 3 and paste it into Gmail.'))
+  const plain=`${fullName()}\n${$('t').value.trim()}\nGOLFSHEDS\n${ph.txt} | GOLF.SHEDS`;
+  copyRich(sig(LIVE),plain).then(()=>flash(e.target,'Copied ✓','Copied! Now do Step 3 below.'))
    .catch(()=>{ $('msg').style.color='#a33'; $('msg').textContent='Copy was blocked by your browser. Try again in Chrome on a computer.'; });
 });
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
