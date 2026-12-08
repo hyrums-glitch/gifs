@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Golfsheds Email Signature Setup</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#AC9561;--gold-d:#AC9561;--ink:#111;--cream:#FAF7F0}
 *{box-sizing:border-box}
@@ -44,7 +44,7 @@ code{background:#f4efe3;padding:2px 6px;border-radius:4px;font-size:13px}
     <div><label for="n">Full name</label><input id="n" placeholder="Full Name" autocomplete="name"></div>
     <div><label for="t">Title</label><input id="t" placeholder="YOUR JOB TITLE"></div>
   </div>
-  <label for="p">Phone</label><input id="p" placeholder="555-555-5555" inputmode="tel">
+  <label for="p">Phone <span style="text-transform:none;letter-spacing:0;font-weight:500;color:#999">10 digits, shown as 555.555.5555</span></label><input id="p" placeholder="555.555.5555" inputmode="tel">
   <label style="margin-top:4px">Preview</label>
   <div class="preview" id="pv"></div>
   
@@ -85,37 +85,71 @@ code{background:#f4efe3;padding:2px 6px;border-radius:4px;font-size:13px}
 
 </main>
 <script>
-const LIVE={logo:"https://raw.githubusercontent.com/hyrums-glitch/gifs/main/golfsheds-logo-flip-600.gif",phone:"https://raw.githubusercontent.com/hyrums-glitch/gifs/main/golfsheds-icon-phone.png",web:"https://raw.githubusercontent.com/hyrums-glitch/gifs/main/golfsheds-icon-web.png"};
+const LIVE={logo:"https://assets.golfsheds.com/golfsheds-logo-flip.gif",phone:"https://assets.golfsheds.com/golfsheds-icon-phone.png",web:"https://assets.golfsheds.com/golfsheds-icon-web-trim.png",insta:"https://assets.golfsheds.com/golfsheds-icon-instagram.png",wordmark:"https://assets.golfsheds.com/golfsheds-wordmark-black.png"};
 const PREV=LIVE;
 const $=id=>document.getElementById(id);
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function phoneParts(raw){
   let d=raw.replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1);
-  if(d.length===10) return {txt:d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6),tel:'+1'+d};
+  if(d.length===10) return {txt:d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6),tel:'+1'+d};
   return {txt:raw.trim(),tel:raw.replace(/[^\d+]/g,'')};
 }
+const WM_RATIO=422/36; // wordmark image width/height
+let _cx; function tw(text,weight,size){_cx=_cx||document.createElement('canvas').getContext('2d');_cx.font=weight+' '+size+'px Arial, Helvetica, sans-serif';return _cx.measureText(text).width}
+// fixed letter spacing (name 0.6px, title 0.5px); shrink the font only if a line would run past the block width
+function fit(text,weight,size,minSize,W,ls){
+  const n=[...text].length; const w=tw(text,weight,size)+ls*(n-1);
+  if(w>W) size=Math.max(minSize,Math.floor(size*W/w*10)/10);
+  return {size:size,ls:ls};
+}
+let GSV='E', NM=12, SUB=10, LOGO=63, LP=10, TP=12, PHI=[6.4,11], IG_SZ=11, IG_GAP=6, E_PAD=1, E_LH=9; // brand line style: A = wordmark image, B = GOLFSHEDS.COM text, C = globe icon + wordmark
+let C_IN=2, C_TXT=10, ICP=[4.7,8], ICW=[8,8], C_PL=0, C_TX=0, WM_PL=0, PH_SHIFT=0, PH_PAD=1, PH_LH=7, CM=['2px 0 0 0','5px 0 1px 0'], AM='3px 0 1px 0';
 function sig(img){
-  const name=esc($('n').value.trim()||'Full Name');
-  const title=esc($('t').value.trim()||'YOUR JOB TITLE').replace(/\s*\|\s*/g,' &nbsp;|&nbsp; ');
-  const ph=phoneParts($('p').value||'555-555-5555');
-  const W='https://www.golfsheds.com', G='#AC9561', K='#000000';
-  const H="'Bebas Neue Pro','Bebas Neue',Roboto,Arial,Helvetica,sans-serif", B="Roboto,Arial,Helvetica,sans-serif";
+  const W=200; // only used to stop a very long title from running too wide
+  const nameTxt=($('n').value.trim()||'Full Name').toUpperCase();
+  const titleTxt=($('t').value.trim()||'Your Job Title').toUpperCase().replace(/\s*\|\s*/g,' | ');
+  const ph=phoneParts($('p').value||'555.555.5555');
+  const GAP=3;
+  const URL='https://www.golfsheds.com', TEL='tel:'+ph.tel, G='#AC9561', K='#000000', GR='#515151';
+  const F="Arial,Helvetica,sans-serif", FB="'Arial Black',Arial,Helvetica,sans-serif";
+  const fn={size:GSV==='E'?NM:11,ls:0.4}, ft=fit(titleTxt,'bold',GSV==='E'?SUB:8.5,7.5,W,0.5), LHn=GSV==='E'?NM+2:13, LHs=GSV==='E'?SUB+3:11;
+  const nb=x=>esc(x).replace(/ /g,'&nbsp;');
+  const site=(txt,color)=>`<a href="${URL}" target="_blank" style="color:${color};text-decoration:none;">${txt}</a>`;
+  const line=(m,fam,size,lh,wt,color,ls,inner)=>`<p style="margin:${m};padding:0 0 0 ${GSV==='C'?C_IN:0}px;font-family:${fam};font-size:${size}px;line-height:${lh}px;font-weight:${wt};color:${color};letter-spacing:${ls}px;text-align:left;white-space:nowrap;">${inner}</p>`;
+  const wm=`<a href="${URL}" target="_blank" style="text-decoration:none;"><img src="${img.wordmark}" alt="GOLFSHEDS" width="70" height="6" style="display:block;width:70.3px;height:6px;border:0;"></a>`;
+  const icCell=(href,src,alt,d,tgt)=>{let pl=0,pr=GAP;if(GSV==='C'){pl=alt==='Phone'?C_IN:0;pr=Math.round((C_TXT-pl-d[0])*100)/100;}return `<td valign="middle" style="vertical-align:middle;padding:0 ${pr}px 0 ${pl}px;line-height:0;font-size:0;"><a href="${href}"${tgt||''} style="text-decoration:none;"><img src="${src}" alt="${alt}" width="${Math.round(d[0])}" height="${d[1]}" style="display:block;width:${d[0]}px;height:${d[1]}px;border:0;"></a></td>`};
+  let brand;
+  if(GSV==='E') brand=line('1px 0 0 0',F,ft.size,LHs,'bold',K,0.5,site('GOLFSHEDS',K));
+  else if(GSV==='B') brand=line('1px 0 0 0',F,ft.size,11,'bold',K,0.5,`<a href="${URL}" target="_blank" style="color:${K};text-decoration:none;">GOLFSHEDS<span style="color:${GR};">.COM</span></a>`);
+  else if(GSV==='C') brand='<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:'+CM[0]+';"><tbody><tr>'+icCell(URL,img.web,'Website',ICW,' target="_blank"')+`<td valign="middle" style="vertical-align:middle;padding:0 0 0 ${WM_PL}px;line-height:0;font-size:0;">${wm}</td></tr></tbody></table>`;
+  else brand=`<p style="margin:3px 0 0 0;padding:0 0 3px 0;font-size:0;line-height:0;text-align:left;">${wm}</p>`;
+  let contact;
+  if(GSV==='D'||GSV==='E'){
+    const RW=140, IG=GSV==='E', SITE=IG?'GOLF.SHEDS':'GOLFSHEDS.COM', SURL=IG?'https://www.instagram.com/golf.sheds/':URL, SIMG=IG?img.insta:img.web, SALT=IG?'Instagram':'Website', IW=IG?[IG_SZ,IG_SZ]:[9,9], MINGAP=6;
+    let cs=IG?SUB:7.6; const cw=sz=>tw(ph.txt,'normal',sz)+tw(SITE,'normal',sz)+5.3+IW[0]+2*GAP+MINGAP;
+    while(!IG && cw(cs)>RW && cs>7.5) cs=Math.round((cs-0.1)*10)/10;
+    const ic=(href,src,alt,d,tgt)=>`<td valign="middle" style="vertical-align:middle;padding:0 ${GAP}px 0 0;line-height:0;font-size:0;"><a href="${href}"${tgt} style="text-decoration:none;"><img src="${src}" alt="${alt}" width="${Math.round(d[0])}" height="${d[1]}" style="display:block;width:${d[0]}px;height:${d[1]}px;border:0;"></a></td>`;
+    const tx=(href,txt,tgt,fs,pad,lh)=>`<td valign="middle" style="vertical-align:middle;padding:${pad}px 0 0 0;white-space:nowrap;font-family:${F};font-size:${fs}px;line-height:${lh}px;color:${GR};"><a href="${href}"${tgt} style="color:${GR};text-decoration:none;">${txt}</a></td>`;
+    contact=`<table${IG?'':' width="'+RW+'"'} cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${IG?'':'width:'+RW+'px;'}margin:${AM};"><tbody><tr>`+
+      ic(TEL,img.phone,'Phone',IG?PHI:[5.3,9],'')+tx(TEL,nb(ph.txt),'',cs,E_PAD,E_LH)+
+      (IG?`<td width="${IG_GAP}" style="width:${IG_GAP}px;font-size:1px;line-height:1px;">&nbsp;</td>`:'<td width="100%" style="width:100%;font-size:1px;line-height:1px;">&nbsp;</td>')+
+      ic(SURL,SIMG,SALT,IW,' target="_blank"')+tx(SURL,SITE,' target="_blank"',cs,E_PAD,E_LH)+
+      '</tr></tbody></table>';
+  }
   return [
-'<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:'+B+';">',
+'<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:'+F+';">',
 '<tbody><tr>',
-'<td width="90" valign="middle" style="width:90px;padding:0 6px 0 0;vertical-align:middle;">',
-`<a href="${W}" target="_blank" style="text-decoration:none;"><img src="${img.logo}" alt="GOLFSHEDS" width="84" height="84" style="display:block;width:84px;height:84px;border:0;"></a>`,
+`<td width="${LOGO+LP}" valign="middle" style="width:${LOGO}px;padding:0 ${LP}px 0 0;vertical-align:middle;">`,
+`<a href="${URL}" target="_blank" style="text-decoration:none;"><img src="${img.logo}" alt="GOLFSHEDS" width="${LOGO}" height="${LOGO}" style="display:block;width:${LOGO}px;height:${LOGO}px;border:0;"></a>`,
 '</td>',
-`<td valign="middle" align="left" style="vertical-align:middle;text-align:left;border-left:3px solid ${G};padding:4px 0 4px 18px;">`,
-`<p style="margin:0;font-family:${H};font-size:22px;line-height:27px;font-weight:bold;color:${K};letter-spacing:0.3px;text-align:left;">${name}</p>`,
-`<p style="margin:1px 0 0 0;font-family:${H};font-size:13px;line-height:19px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;text-align:left;white-space:nowrap;"><span style="color:${G};">${title}</span><span style="color:${G};">&nbsp;&nbsp;|&nbsp;&nbsp;</span><span style="color:${G};">GOLFSHEDS</span></p>`,
-`<p style="margin:9px 0 0 0;font-family:${B};font-size:15px;line-height:21px;text-align:left;white-space:nowrap;">`,
-`<a href="tel:${ph.tel}" style="text-decoration:none;"><img src="${img.phone}" alt="Phone" width="19" height="19" style="width:19px;height:19px;border:0;vertical-align:middle;"></a>&nbsp;`,
-`<a href="tel:${ph.tel}" style="color:${K};text-decoration:underline;vertical-align:middle;">${esc(ph.txt)}</a>`,
-`&nbsp;&nbsp;&nbsp;&nbsp;`,
-`<a href="${W}" target="_blank" style="text-decoration:none;"><img src="${img.web}" alt="Website" width="19" height="19" style="width:19px;height:19px;border:0;vertical-align:middle;"></a>&nbsp;`,
-`<a href="${W}" target="_blank" style="color:${K};text-decoration:underline;vertical-align:middle;">GOLFSHEDS.COM</a>`,
-'</p>',
+`<td valign="middle" align="left" style="vertical-align:middle;text-align:left;border-left:2px solid ${GSV==='E'?GR:K};padding:1px 0 1px ${GSV==='C'?10-C_IN:(GSV==='E'?TP:10)}px;">`,
+line('0',FB,fn.size,LHn,900,K,fn.ls,site(nb(nameTxt),K)),
+line('5px 0 0 0',F,ft.size,LHs,'bold',G,ft.ls,site(nb(titleTxt),G)),
+brand,
+contact||(`<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:${GSV==='C'?CM[1]:AM};"><tbody><tr>`+
+icCell(TEL,img.phone,'Phone',ICP,'')+
+`<td valign="middle" style="vertical-align:middle;padding:${PH_PAD}px 0 0 ${GSV==='C'?C_TX:0}px;white-space:nowrap;font-family:${F};font-size:7.6px;line-height:${PH_LH}px;font-weight:normal;color:${GR};"><a href="${TEL}" style="color:${GR};text-decoration:none;">${nb(ph.txt)}</a></td>`+
+'</tr></tbody></table>'),
 '</td>',
 '</tr></tbody></table>'].join('');
 }
@@ -133,10 +167,10 @@ function copyRich(html,plain){
   return navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
 }
 $('copy').addEventListener('click',e=>{
-  if(!$('n').value.trim()||!$('t').value.trim()||!$('p').value.trim()){ $('msg').style.color='#a33'; $('msg').textContent='Fill in your name, title and phone first.'; return; }
+  if(!$('n').value.trim()||!$('t').value.trim()||!/^\d{3}\.\d{3}\.\d{4}$/.test(phoneParts($('p').value).txt)){ $('msg').style.color='#a33'; $('msg').textContent='Fill in your name, title, and a 10-digit phone number (555.555.5555).'; return; }
   $('msg').style.color='#3b7a3b';
   const ph=phoneParts($('p').value);
-  const plain=`${$('n').value.trim()}\n${$('t').value.trim()}\n${ph.txt} | GOLFSHEDS.COM`;
+  const plain=`${$('n').value.trim()}\n${$('t').value.trim()}\nGOLFSHEDS\n${ph.txt} | GOLF.SHEDS`;
   copyRich(sig(LIVE),plain).then(()=>flash(e.target,'Copied ✓','Copied. Now do Step 3 and paste it into Gmail.'))
    .catch(()=>{ $('msg').style.color='#a33'; $('msg').textContent='Copy was blocked by your browser. Try again in Chrome on a computer.'; });
 });
