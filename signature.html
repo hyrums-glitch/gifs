@@ -36,6 +36,9 @@ code{background:#f4efe3;padding:2px 6px;border-radius:4px;font-size:13px}
 .btnlink{display:block;text-align:center;background:#AC9561;color:#111;border-radius:10px;padding:13px 18px;font:700 14px Montserrat,Arial;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none}
 .btnlink:hover{background:#c0a874}
 .btnlink.alt{background:#fff;color:#111;border:2px solid #AC9561;margin-top:14px}
+body.embed{background:transparent}
+body.embed header{display:none}
+body.embed main{padding-top:4px}
 </style></head>
 <body>
 <header><h1>Golfsheds Email Signature</h1><p>About 2 minutes. Do this on a computer, not your phone.</p></header>
@@ -180,5 +183,14 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',(
   document.addEventListener('copy',h); try{document.execCommand('copy')}catch(e){} document.removeEventListener('copy',h);
   flash(b,'Copied');
 }));
+</script>
+<script>
+// When shown inside the golfsheds.com page (iframe src has ?embed), hide this page's own header and keep the frame sized to the content.
+(function(){
+  if(!new URLSearchParams(location.search).has('embed')) return;
+  document.body.classList.add('embed');
+  const send=()=>{try{parent.postMessage({gsSigHeight:document.documentElement.scrollHeight},'*')}catch(e){}};
+  new ResizeObserver(send).observe(document.body); window.addEventListener('load',send); send();
+})();
 </script>
 </body></html>
