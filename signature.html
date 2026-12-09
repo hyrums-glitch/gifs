@@ -76,6 +76,24 @@ body.embed main{padding-top:4px}
 </div>
 
 <div class="card">
+  <h2><span class="step">i</span>Using Apple Mail on a Mac?</h2>
+  <div class="tip">
+    <p>Apple Mail handles pasted signatures differently. Do Steps 1 and 2 above in <b>Safari</b> (not Chrome), then:</p>
+    <ol style="margin:0 0 12px">
+      <li>Open <b>Mail &rarr; Settings &rarr; Signatures</b>.</li>
+      <li>Pick your email account on the left, click <b>+</b>, and name it <b>Golfsheds</b>.</li>
+      <li><b>Uncheck "Always match my default message font."</b> This is the step that usually breaks it.</li>
+      <li>Click in the signature box on the right, press <b>Cmd + A</b> and <b>Delete</b> to clear it, then press <b>Cmd + V</b>.</li>
+      <li>At the bottom, set <b>Choose Signature</b> to <b>Golfsheds</b> and close the window.</li>
+    </ol>
+    <p>The logo and icons may show as small blue <b>?</b> boxes in Settings. That's normal for Apple Mail: send yourself a test and they'll show up in the email.</p>
+    <p><b>Still not working?</b> Click below to copy the signature as code, and send it to Hyrum so he can install it directly.</p>
+  </div>
+  <button id="copycode" style="margin-top:6px">Copy Signature Code for Apple Mail</button>
+  <div id="msg2" style="text-align:center;font-size:13px;margin-top:10px;min-height:18px;font-weight:600"></div>
+</div>
+
+<div class="card">
   <h2><span class="step">?</span>If something looks off</h2>
   <div class="tip">
     <p><b>Images show as broken boxes or are missing:</b> refresh Gmail. If they're still missing, delete the signature, come back here, click Copy again, and repaste. Don't copy from an old email.</p>
@@ -183,6 +201,15 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',(
   document.addEventListener('copy',h); try{document.execCommand('copy')}catch(e){} document.removeEventListener('copy',h);
   flash(b,'Copied');
 }));
+
+$('copycode').addEventListener('click',e=>{
+  if(!$('fn').value.trim()||!$('ln').value.trim()||!$('t').value.trim()||!/^\d{3}\.\d{3}\.\d{4}$/.test(phoneParts($('p').value).txt)){ $('msg2').style.color='#a33'; $('msg2').textContent='Fill in Step 1 first.'; return; }
+  const code=sig(LIVE); let ok=false;
+  const h=ev=>{ev.clipboardData.setData('text/plain',code);ev.preventDefault();ok=true};
+  document.addEventListener('copy',h); try{document.execCommand('copy')}catch(err){} document.removeEventListener('copy',h);
+  const done=()=>{ $('msg2').style.color='#3b7a3b'; $('msg2').textContent='Code copied. Paste it into an email to Hyrum.'; };
+  if(ok) done(); else navigator.clipboard.writeText(code).then(done).catch(()=>{ $('msg2').style.color='#a33'; $('msg2').textContent='Copy was blocked. Try Chrome or Safari on a computer.'; });
+});
 </script>
 <script>
 // When shown inside the golfsheds.com page (iframe src has ?embed), hide this page's own header and keep the frame sized to the content.
